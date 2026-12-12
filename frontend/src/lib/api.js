@@ -55,10 +55,10 @@ async function fetchAPI(endpoint, options = {}) {
 }
 
 export const authService = {
-  login: (email, password) => {
+  login: (email, password, expectedRole) => {
     return fetchAPI('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, ...(expectedRole ? { expectedRole } : {}) }),
     });
   },
   register: (userData) => {

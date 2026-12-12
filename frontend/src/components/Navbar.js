@@ -16,6 +16,7 @@ export default function Navbar() {
     if (!isAuthenticated) {
       return [
         { name: 'Home', href: '/' },
+        { name: 'About Us', href: '/about-us' },
         { name: 'Marketplace', href: '/marketplace' },
       ];
     }
@@ -64,9 +65,10 @@ export default function Navbar() {
   };
 
   const handleSignOut = () => {
+    const loginPath = isAdmin ? '/admin/login' : isSupplier ? '/supplier/login' : '/user/login';
     logout();
     setShowAccountMenu(false);
-    router.push('/login');
+    router.push(loginPath);
   };
 
   return (
@@ -96,11 +98,10 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
-                  isActive
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${isActive
                     ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
-                }`}
+                  }`}
               >
                 {link.name}
               </Link>
@@ -117,9 +118,8 @@ export default function Navbar() {
                 onClick={() => setShowAccountMenu(!showAccountMenu)}
                 className="flex items-center space-x-2.5 bg-slate-950 hover:bg-slate-800/80 p-1.5 pr-3.5 rounded-xl border border-slate-800 hover:border-slate-700 transition"
               >
-                <div className={`h-7 w-7 rounded-lg text-white font-bold flex items-center justify-center text-xs ${
-                  isAdmin ? 'bg-rose-600' : isSupplier ? 'bg-indigo-600' : 'bg-emerald-600'
-                }`}>
+                <div className={`h-7 w-7 rounded-lg text-white font-bold flex items-center justify-center text-xs ${isAdmin ? 'bg-rose-600' : isSupplier ? 'bg-indigo-600' : 'bg-emerald-600'
+                  }`}>
                   {user?.name ? user.name.substring(0, 2).toUpperCase() : 'US'}
                 </div>
                 <div className="hidden sm:flex flex-col text-left">
@@ -193,9 +193,8 @@ export default function Navbar() {
             <Link
               key={link.href}
               href={link.href}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition ${
-                isActive ? 'bg-indigo-600 text-white' : 'text-slate-400'
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition ${isActive ? 'bg-indigo-600 text-white' : 'text-slate-400'
+                }`}
             >
               {link.name}
             </Link>

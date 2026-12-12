@@ -140,7 +140,7 @@ export default function AnalyticsPage() {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
-              href="/login"
+              href="/supplier/login"
               className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition shadow-lg shadow-indigo-600/30 text-center"
             >
               Sign In to Supplier Account
@@ -194,7 +194,7 @@ export default function AnalyticsPage() {
             <button
               onClick={() => {
                 logout();
-                router.push('/login');
+                router.push('/supplier/login');
               }}
               className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-800/80 hover:bg-red-500/20 hover:text-red-300 hover:border-red-500/30 text-slate-400 font-semibold text-xs border border-slate-700 transition text-center"
             >

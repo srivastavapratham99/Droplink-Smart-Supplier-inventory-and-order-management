@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const Supplier = require('../models/Supplier');
 const { protect } = require('../middleware');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'droplink_super_secret_jwt_key_2026';
@@ -95,6 +96,18 @@ router.post('/register', async (req, res) => {
       phone: phone || '',
     });
 
+    if (assignedRole === 'supplier') {
+      await Supplier.create({
+        user: newUser._id,
+        businessName: newUser.companyName || `${name} Corp`,
+        ownerName: newUser.name,
+        email: newUser.email,
+        phone: newUser.phone,
+        verificationStatus: newUser.isVerifiedSupplier ? 'verified' : 'pending',
+        verifiedAt: newUser.isVerifiedSupplier ? new Date() : null,
+      }).catch(() => null);
+    }
+
     const token = generateToken(newUser);
 
     res.status(201).json({
@@ -123,7 +136,7 @@ router.post('/register', async (req, res) => {
  */
 router.post('/login', async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, expectedRole } = req.body;
 
     if (!email || !password) {
       return res.status(400).json({ success: false, message: 'Please enter email and password' });
@@ -149,6 +162,17 @@ router.post('/login', async (req, res) => {
     const isMatch = await user.matchPassword(password);
     if (!isMatch) {
       return res.status(401).json({ success: false, message: 'Invalid email or password' });
+    }
+
+    if (expectedRole) {
+      const normalizedUserRole = user.role === 'retailer' ? 'user' : user.role;
+      const normalizedExpected = expectedRole === 'retailer' ? 'user' : expectedRole;
+      if (normalizedUserRole !== normalizedExpected) {
+        return res.status(403).json({
+          success: false,
+          message: `This account is registered as ${normalizedUserRole.toUpperCase()}. Please use the ${normalizedUserRole} login page.`,
+        });
+      }
     }
 
     const token = generateToken(user);

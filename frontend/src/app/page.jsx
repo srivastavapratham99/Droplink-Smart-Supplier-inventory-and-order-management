@@ -304,19 +304,19 @@ export default function Home() {
 
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link
-                href="/login"
+                href="/supplier/login"
                 className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl transition shadow"
               >
                 Sign In to Supplier Portal
               </Link>
               <Link
-                href="/login"
+                href="/user/login"
                 className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition shadow"
               >
                 Sign In to Retailer Hub
               </Link>
               <Link
-                href="/login"
+                href="/admin/login"
                 className="px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-xl transition shadow"
               >
                 Administrator Access

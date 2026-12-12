@@ -178,7 +178,7 @@ export default function AdminPage() {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
-              href="/login"
+              href="/admin/login"
               className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition shadow-lg shadow-rose-600/30 text-center"
             >
               Sign In to Admin Account
@@ -226,7 +226,7 @@ export default function AdminPage() {
             <button
               onClick={() => {
                 logout();
-                router.push('/login');
+                router.push('/admin/login');
               }}
               className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-800/80 hover:bg-red-500/20 hover:text-red-300 hover:border-red-500/30 text-slate-400 font-semibold text-xs border border-slate-700 transition text-center"
             >
