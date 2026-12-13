@@ -227,6 +227,37 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const updateProfile = async (updates) => {
+    const mergedLocal = { ...(user || {}), ...updates };
+
+    if (user?.token && !String(user.token).startsWith('custom-jwt-')) {
+      try {
+        const res = await authService.updateProfile(updates);
+        if (res.success && res.user) {
+          const updatedUser = { ...res.user, token: user.token };
+          setUser(updatedUser);
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('droplink_user_profile', JSON.stringify(updatedUser));
+          }
+          return { success: true, message: res.message || 'Profile updated', user: updatedUser };
+        }
+      } catch (err) {
+        // Fallback to local update if backend is offline or demo token cannot reach DB
+        if (err.message && err.message.includes('not found')) {
+          // Continue with local state update for demo profiles
+        } else if (err.message && err.message.includes('Validation')) {
+          return { success: false, message: err.message };
+        }
+      }
+    }
+
+    setUser(mergedLocal);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('droplink_user_profile', JSON.stringify(mergedLocal));
+    }
+    return { success: true, message: 'Profile updated successfully', user: mergedLocal };
+  };
+
   const logout = () => {
     setUser(null);
     if (typeof window !== 'undefined') {
@@ -253,6 +284,7 @@ export function AuthProvider({ children }) {
         loading,
         login,
         register,
+        updateProfile,
         logout,
         loginAsDemo,
       }}

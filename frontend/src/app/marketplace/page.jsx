@@ -3,8 +3,10 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { productService, getImageUrl } from '@/lib/api';
+import { useCart } from '@/context/CartContext';
 
 export default function MarketplacePage() {
+  const { addItem } = useCart();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -244,6 +246,18 @@ export default function MarketplacePage() {
                     <p className="text-[11px] text-slate-400 mt-1">
                       By: {product.supplier?.companyName || 'Verified Supplier'}
                     </p>
+                    <Link
+                      href={`/products/${product._id}#reviews`}
+                      className="inline-flex items-center gap-1.5 mt-2 text-[11px] text-slate-300 hover:text-amber-300 transition"
+                    >
+                      <span className="text-amber-400">★</span>
+                      <span className="font-bold">
+                        {product.rating?.count > 0 ? Number(product.rating.average).toFixed(1) : 'New'}
+                      </span>
+                      <span className="text-slate-500">
+                        ({product.rating?.count || 0} {product.rating?.count === 1 ? 'rating' : 'ratings'})
+                      </span>
+                    </Link>
 
                     {/* Price and Profit Breakdown */}
                     <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between">
@@ -265,14 +279,16 @@ export default function MarketplacePage() {
                     href={`/products/${product._id}`}
                     className="btn-secondary flex-1 justify-center text-xs py-2"
                   >
-                    View SKU Details
+                    View Details
                   </Link>
                   <button
-                    onClick={() => alert(`Imported "${product.name}" to your retail store!`)}
-                    className="btn-primary py-2 px-3 text-xs"
-                    title="Push product to Shopify/WooCommerce"
+                    type="button"
+                    disabled={isOutOfStock}
+                    onClick={() => addItem(product, 1)}
+                    className="btn-primary py-2 px-3 text-xs disabled:opacity-40 disabled:cursor-not-allowed"
+                    title={isOutOfStock ? 'Out of stock' : 'Add product to cart'}
                   >
-                    Push to Store
+                    {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
                   </button>
                 </div>
               </div>

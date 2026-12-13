@@ -8,6 +8,7 @@ const productRouter = require('./routes/productRouter');
 const authRouter = require('./routes/authRouter');
 const adminRouter = require('./routes/adminRouter');
 const supplierRouter = require('./routes/supplierRouter');
+const cartRouter = require('./routes/cartRouter');
 
 const app = express();
 
@@ -33,6 +34,7 @@ app.use('/api/auth', authRouter);
 app.use('/api/products', productRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/suppliers', supplierRouter);
+app.use('/api/cart', cartRouter);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

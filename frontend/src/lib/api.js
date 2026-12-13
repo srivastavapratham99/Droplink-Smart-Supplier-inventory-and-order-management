@@ -70,9 +70,36 @@ export const authService = {
   getProfile: () => {
     return fetchAPI('/auth/me');
   },
+  updateProfile: (profileData) => {
+    return fetchAPI('/auth/me', {
+      method: 'PUT',
+      body: JSON.stringify(profileData),
+    });
+  },
+  changePassword: (currentPassword, newPassword) => {
+    return fetchAPI('/auth/password', {
+      method: 'PATCH',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+  },
   getDemoAccounts: () => {
     return fetchAPI('/auth/demo-accounts');
   },
+};
+
+export const supplierService = {
+  getMyProfile: () => fetchAPI('/suppliers/me'),
+  getDashboard: () => fetchAPI('/suppliers/me/dashboard'),
+  onboard: (data) =>
+    fetchAPI('/suppliers/onboard', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+  updateMyProfile: (data) =>
+    fetchAPI('/suppliers/me', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
 };
 
 export const adminService = {
@@ -159,6 +186,22 @@ export const productService = {
     });
   },
 
+  /** Submit or update a rating & review for a product */
+  rateProduct: (id, rating, comment = '') => {
+    return fetchAPI(`/products/${id}/reviews`, {
+      method: 'POST',
+      body: JSON.stringify({ rating, comment }),
+    });
+  },
+
+  /** Delete current user's rating/review on a product */
+  deleteReview: (id, reviewId) => {
+    const query = reviewId ? `?reviewId=${encodeURIComponent(reviewId)}` : '';
+    return fetchAPI(`/products/${id}/reviews${query}`, {
+      method: 'DELETE',
+    });
+  },
+
   /** Upload a product image file */
   uploadImage: async (file) => {
     const formData = new FormData();
@@ -177,4 +220,31 @@ export const productService = {
     }
     return data;
   },
+};
+
+export const cartService = {
+  getCart: () => fetchAPI('/cart'),
+  addItem: (productId, quantity = 1) =>
+    fetchAPI('/cart/items', {
+      method: 'POST',
+      body: JSON.stringify({ productId, quantity }),
+    }),
+  updateQuantity: (productId, quantity) =>
+    fetchAPI(`/cart/items/${productId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ quantity }),
+    }),
+  removeItem: (productId) =>
+    fetchAPI(`/cart/items/${productId}`, {
+      method: 'DELETE',
+    }),
+  clearCart: () =>
+    fetchAPI('/cart', {
+      method: 'DELETE',
+    }),
+  checkout: (payload) =>
+    fetchAPI('/cart/checkout', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 };

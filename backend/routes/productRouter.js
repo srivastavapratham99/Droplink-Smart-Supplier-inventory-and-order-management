@@ -220,6 +220,140 @@ router.get('/supplier/my-products', protect, supplierOrAdmin, async (req, res) =
 });
 
 /**
+ * @route   POST /api/products/:id/reviews
+ * @desc    Submit or update a user rating & review for a product
+ * @access  Private (Authenticated User / Retailer / Admin)
+ */
+router.post('/:id/reviews', protect, async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ success: false, message: 'Invalid product ID' });
+    }
+
+    const numericRating = Number(req.body.rating);
+    if (!Number.isFinite(numericRating) || numericRating < 1 || numericRating > 5) {
+      return res.status(400).json({
+        success: false,
+        message: 'Rating must be a number between 1 and 5',
+      });
+    }
+
+    const product = await Product.findById(req.params.id);
+    if (!product) {
+      return res.status(404).json({ success: false, message: 'Product not found' });
+    }
+
+    const rawUserId = req.user._id || req.user.id;
+    const userIdStr = rawUserId ? rawUserId.toString() : '';
+
+    if (!userIdStr || !mongoose.Types.ObjectId.isValid(userIdStr)) {
+      return res.status(401).json({
+        success: false,
+        message: 'Please sign in with a valid account to rate this product',
+      });
+    }
+
+    // Prevent suppliers from rating their own products
+    if (
+      product.supplier &&
+      product.supplier.toString() === userIdStr &&
+      req.user.role !== 'admin'
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: 'Suppliers cannot rate their own products',
+      });
+    }
+
+    const cleanComment = typeof req.body.comment === 'string' ? req.body.comment.trim() : '';
+    const roundedRating = Math.round(numericRating);
+
+    const existingReview = product.reviews.find(
+      (r) => r.user && r.user.toString() === userIdStr
+    );
+
+    let isUpdate = false;
+    if (existingReview) {
+      existingReview.rating = roundedRating;
+      existingReview.comment = cleanComment;
+      existingReview.userName = req.user.name || existingReview.userName;
+      existingReview.userRole = req.user.role || existingReview.userRole;
+      isUpdate = true;
+    } else {
+      product.reviews.push({
+        user: new mongoose.Types.ObjectId(userIdStr),
+        userName: req.user.name || req.user.storeName || 'Verified User',
+        userRole: req.user.role || 'user',
+        rating: roundedRating,
+        comment: cleanComment,
+      });
+    }
+
+    product.recalculateRating();
+    await product.save();
+
+    res.status(isUpdate ? 200 : 201).json({
+      success: true,
+      message: isUpdate ? 'Your rating has been updated' : 'Thank you for rating this product',
+      data: {
+        rating: product.rating,
+        reviews: product.reviews,
+      },
+    });
+  } catch (error) {
+    res.status(400).json({ success: false, message: error.message });
+  }
+});
+
+/**
+ * @route   DELETE /api/products/:id/reviews
+ * @desc    Delete the authenticated user's review (or any review if Admin)
+ * @access  Private
+ */
+router.delete('/:id/reviews', protect, async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ success: false, message: 'Invalid product ID' });
+    }
+
+    const product = await Product.findById(req.params.id);
+    if (!product) {
+      return res.status(404).json({ success: false, message: 'Product not found' });
+    }
+
+    const rawUserId = req.user._id || req.user.id;
+    const userIdStr = rawUserId ? rawUserId.toString() : '';
+    const { reviewId } = req.query;
+
+    const targetIndex = product.reviews.findIndex((r) => {
+      if (reviewId && req.user.role === 'admin') {
+        return r._id.toString() === reviewId;
+      }
+      return r.user && r.user.toString() === userIdStr;
+    });
+
+    if (targetIndex === -1) {
+      return res.status(404).json({ success: false, message: 'Review not found' });
+    }
+
+    product.reviews.splice(targetIndex, 1);
+    product.recalculateRating();
+    await product.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Review deleted successfully',
+      data: {
+        rating: product.rating,
+        reviews: product.reviews,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+/**
  * @route   GET /api/products/:idOrSlug
  * @desc    Get single product by ID or Slug
  * @access  Public

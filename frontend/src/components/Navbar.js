@@ -4,11 +4,13 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import { useCart } from '@/context/CartContext';
 
 export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, role, isSupplier, isAdmin, isUser, isAuthenticated, logout } = useAuth();
+  const { itemCount, openDrawer } = useCart();
   const [showAccountMenu, setShowAccountMenu] = useState(false);
 
   // Dynamic Navigation Links according to the user's fixed registered account role
@@ -109,8 +111,30 @@ export default function Navbar() {
           })}
         </nav>
 
-        {/* Right Section: User Account Info (Strict Role, No Arbitrary Switching) */}
+        {/* Right Section: Cart Button & User Account Info */}
         <div className="flex items-center space-x-3 relative">
+          <button
+            type="button"
+            onClick={openDrawer}
+            className="relative flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/40 text-slate-200 text-xs font-semibold transition"
+            aria-label="Open shopping cart"
+          >
+            <svg className="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.9"
+                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
+              />
+            </svg>
+            <span className="hidden sm:inline">Cart</span>
+            {itemCount > 0 && (
+              <span className="px-1.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold leading-none">
+                {itemCount}
+              </span>
+            )}
+          </button>
+
           {isAuthenticated ? (
             <div className="relative">
               {/* Account Profile Button */}
@@ -160,7 +184,18 @@ export default function Navbar() {
                     <p className="text-slate-400">This account is registered strictly as <strong className="text-white">{getRoleTitle()}</strong>. To access another role, sign out and log in with that account.</p>
                   </div>
 
-                  <div className="pt-2 border-t border-slate-800">
+                  <div className="pt-2 border-t border-slate-800 space-y-2">
+                    <Link
+                      href={isAdmin ? '/admin/profile' : isSupplier ? '/supplier/profile' : '/user/profile'}
+                      onClick={() => setShowAccountMenu(false)}
+                      className="w-full py-2 px-3 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition flex items-center justify-center gap-2"
+                    >
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5.121 17.804A9 9 0 1118.88 17.804M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                      <span>My Profile</span>
+                    </Link>
+
                     <button
                       onClick={handleSignOut}
                       className="w-full py-2 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 font-semibold text-xs transition flex items-center justify-center gap-2"
