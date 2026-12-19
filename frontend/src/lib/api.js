@@ -55,10 +55,10 @@ async function fetchAPI(endpoint, options = {}) {
 }
 
 export const authService = {
-  login: (email, password) => {
+  login: (email, password, expectedRole) => {
     return fetchAPI('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, ...(expectedRole ? { expectedRole } : {}) }),
     });
   },
   register: (userData) => {
@@ -70,9 +70,36 @@ export const authService = {
   getProfile: () => {
     return fetchAPI('/auth/me');
   },
+  updateProfile: (profileData) => {
+    return fetchAPI('/auth/me', {
+      method: 'PUT',
+      body: JSON.stringify(profileData),
+    });
+  },
+  changePassword: (currentPassword, newPassword) => {
+    return fetchAPI('/auth/password', {
+      method: 'PATCH',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+  },
   getDemoAccounts: () => {
     return fetchAPI('/auth/demo-accounts');
   },
+};
+
+export const supplierService = {
+  getMyProfile: () => fetchAPI('/suppliers/me'),
+  getDashboard: () => fetchAPI('/suppliers/me/dashboard'),
+  onboard: (data) =>
+    fetchAPI('/suppliers/onboard', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+  updateMyProfile: (data) =>
+    fetchAPI('/suppliers/me', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
 };
 
 export const adminService = {
@@ -155,6 +182,22 @@ export const productService = {
   /** Delete a product */
   deleteProduct: (id) => {
     return fetchAPI(`/products/${id}`, {
+      method: 'DELETE',
+    });
+  },
+
+  /** Submit or update a rating & review for a product */
+  rateProduct: (id, rating, comment = '') => {
+    return fetchAPI(`/products/${id}/reviews`, {
+      method: 'POST',
+      body: JSON.stringify({ rating, comment }),
+    });
+  },
+
+  /** Delete current user's rating/review on a product */
+  deleteReview: (id, reviewId) => {
+    const query = reviewId ? `?reviewId=${encodeURIComponent(reviewId)}` : '';
+    return fetchAPI(`/products/${id}/reviews${query}`, {
       method: 'DELETE',
     });
   },

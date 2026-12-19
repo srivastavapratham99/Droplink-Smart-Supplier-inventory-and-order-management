@@ -101,10 +101,24 @@ export function AuthProvider({ children }) {
     return profile;
   };
 
-  const login = async (email, password) => {
+  const roleMatches = (actualRole, expectedRole) => {
+    if (!expectedRole) return true;
+    const normActual = actualRole === 'retailer' ? 'user' : actualRole;
+    const normExpected = expectedRole === 'retailer' ? 'user' : expectedRole;
+    return normActual === normExpected;
+  };
+
+  const login = async (email, password, expectedRole) => {
     try {
-      const res = await authService.login(email, password);
+      const res = await authService.login(email, password, expectedRole);
       if (res.success && res.user) {
+        if (!roleMatches(res.user.role, expectedRole)) {
+          const actual = res.user.role === 'retailer' ? 'user' : res.user.role;
+          return {
+            success: false,
+            message: `This account is registered as ${actual.toUpperCase()}. Please use the ${actual} login page.`,
+          };
+        }
         const fullUser = { ...res.user, token: res.token };
         setUser(fullUser);
         if (typeof window !== 'undefined') {
@@ -115,11 +129,23 @@ export function AuthProvider({ children }) {
         return { success: true, user: fullUser };
       }
     } catch (err) {
+      // If backend explicitly rejected for role mismatch (403), do not fall back to local demo login
+      if (err.message && err.message.includes('Please use the')) {
+        return { success: false, message: err.message };
+      }
+
       // Check if user previously registered this email locally
       if (typeof window !== 'undefined') {
         const localAccounts = JSON.parse(localStorage.getItem('droplink_registered_accounts') || '[]');
         const found = localAccounts.find((a) => a.email.toLowerCase() === email.toLowerCase());
         if (found) {
+          if (!roleMatches(found.role, expectedRole)) {
+            const actual = found.role === 'retailer' ? 'user' : found.role;
+            return {
+              success: false,
+              message: `This account is registered as ${actual.toUpperCase()}. Please use the ${actual} login page.`,
+            };
+          }
           if (!found.password || found.password === password) {
             setUser(found);
             localStorage.removeItem('droplink_logged_out');
@@ -134,14 +160,26 @@ export function AuthProvider({ children }) {
 
       // Check predefined demo accounts
       const lower = email.toLowerCase();
-      if (lower === 'admin@droplink.com') return { success: true, user: loginAsDemo('admin') };
-      if (lower === 'supplier@apex.com') return { success: true, user: loginAsDemo('supplier') };
-      if (lower === 'user@trendstore.com') return { success: true, user: loginAsDemo('user') };
+      const demoRoleMap = {
+        'admin@droplink.com': 'admin',
+        'supplier@apex.com': 'supplier',
+        'user@trendstore.com': 'user',
+      };
+      const matchedDemoRole = demoRoleMap[lower];
+      if (matchedDemoRole) {
+        if (!roleMatches(matchedDemoRole, expectedRole)) {
+          return {
+            success: false,
+            message: `This account is registered as ${matchedDemoRole.toUpperCase()}. Please use the ${matchedDemoRole} login page.`,
+          };
+        }
+        return { success: true, user: loginAsDemo(matchedDemoRole) };
+      }
 
       // Clean, user-friendly error message
       const displayMsg = err.message && !err.message.includes('matchPassword')
         ? err.message
-        : 'No account found with this email. Please click "Create New Account" to register first.';
+        : 'No account found with this email. Please create an account first.';
 
       return { success: false, message: displayMsg };
     }
@@ -189,6 +227,37 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const updateProfile = async (updates) => {
+    const mergedLocal = { ...(user || {}), ...updates };
+
+    if (user?.token && !String(user.token).startsWith('custom-jwt-')) {
+      try {
+        const res = await authService.updateProfile(updates);
+        if (res.success && res.user) {
+          const updatedUser = { ...res.user, token: user.token };
+          setUser(updatedUser);
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('droplink_user_profile', JSON.stringify(updatedUser));
+          }
+          return { success: true, message: res.message || 'Profile updated', user: updatedUser };
+        }
+      } catch (err) {
+        // Fallback to local update if backend is offline or demo token cannot reach DB
+        if (err.message && err.message.includes('not found')) {
+          // Continue with local state update for demo profiles
+        } else if (err.message && err.message.includes('Validation')) {
+          return { success: false, message: err.message };
+        }
+      }
+    }
+
+    setUser(mergedLocal);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('droplink_user_profile', JSON.stringify(mergedLocal));
+    }
+    return { success: true, message: 'Profile updated successfully', user: mergedLocal };
+  };
+
   const logout = () => {
     setUser(null);
     if (typeof window !== 'undefined') {
@@ -215,6 +284,7 @@ export function AuthProvider({ children }) {
         loading,
         login,
         register,
+        updateProfile,
         logout,
         loginAsDemo,
       }}

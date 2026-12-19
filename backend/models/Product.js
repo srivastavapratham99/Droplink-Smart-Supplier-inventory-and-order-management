@@ -55,6 +55,39 @@ const variantSchema = new mongoose.Schema(
   { _id: true }
 );
 
+const reviewSchema = new mongoose.Schema(
+  {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: [true, 'Reviewer user reference is required'],
+    },
+    userName: {
+      type: String,
+      required: [true, 'Reviewer name is required'],
+      trim: true,
+    },
+    userRole: {
+      type: String,
+      default: 'user',
+      trim: true,
+    },
+    rating: {
+      type: Number,
+      required: [true, 'Rating is required'],
+      min: [1, 'Rating must be at least 1 star'],
+      max: [5, 'Rating cannot exceed 5 stars'],
+    },
+    comment: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: [1000, 'Review comment cannot exceed 1000 characters'],
+    },
+  },
+  { timestamps: true }
+);
+
 const productSchema = new mongoose.Schema(
   {
     // ─── Core Info ──────────────────────────────────────────────────────────
@@ -243,6 +276,10 @@ const productSchema = new mongoose.Schema(
       average: { type: Number, default: 0, min: 0, max: 5 },
       count: { type: Number, default: 0 },
     },
+    reviews: {
+      type: [reviewSchema],
+      default: [],
+    },
   },
   {
     timestamps: true,
@@ -269,6 +306,20 @@ productSchema.virtual('profitMargin').get(function () {
   }
   return null;
 });
+
+productSchema.methods.recalculateRating = function () {
+  const count = this.reviews ? this.reviews.length : 0;
+  if (count === 0) {
+    this.rating = { average: 0, count: 0 };
+    return this.rating;
+  }
+  const sum = this.reviews.reduce((acc, item) => acc + (Number(item.rating) || 0), 0);
+  this.rating = {
+    average: Number((sum / count).toFixed(1)),
+    count,
+  };
+  return this.rating;
+};
 
 // Indexes
 productSchema.index({ supplier: 1 });
