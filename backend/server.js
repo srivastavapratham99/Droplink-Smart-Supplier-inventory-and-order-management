@@ -7,6 +7,7 @@ const connectDB = require('./connection');
 const productRouter = require('./routes/productRouter');
 const authRouter = require('./routes/authRouter');
 const adminRouter = require('./routes/adminRouter');
+const orderRouter = require('./routes/orderRouter');
 
 const app = express();
 
@@ -31,6 +32,7 @@ connectDB();
 app.use('/api/auth', authRouter);
 app.use('/api/products', productRouter);
 app.use('/api/admin', adminRouter);
+app.use('/api/orders', orderRouter);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

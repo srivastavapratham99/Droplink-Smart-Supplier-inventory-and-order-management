@@ -52,12 +52,12 @@ export default function AnalyticsPage() {
   const avgMargin =
     products.length > 0
       ? Math.round(
-          products.reduce((acc, p) => {
-            const cost = Number(p.costPrice) || 0;
-            const base = Number(p.basePrice) || 0;
-            return acc + (base > 0 && cost > 0 ? ((base - cost) / base) * 100 : 45);
-          }, 0) / products.length
-        )
+        products.reduce((acc, p) => {
+          const cost = Number(p.costPrice) || 0;
+          const base = Number(p.basePrice) || 0;
+          return acc + (base > 0 && cost > 0 ? ((base - cost) / base) * 100 : 45);
+        }, 0) / products.length
+      )
       : 0;
 
   const lowStockCount = products.filter(
@@ -295,9 +295,8 @@ export default function AnalyticsPage() {
                       <td className="font-bold text-indigo-400">₹{base.toLocaleString()}</td>
                       <td>
                         <span
-                          className={`font-bold text-xs ${
-                            p.stock === 0 ? 'text-red-400' : p.stock <= 10 ? 'text-amber-400' : 'text-emerald-400'
-                          }`}
+                          className={`font-bold text-xs ${p.stock === 0 ? 'text-red-400' : p.stock <= 10 ? 'text-amber-400' : 'text-emerald-400'
+                            }`}
                         >
                           {p.stock} units
                         </span>
@@ -307,13 +306,12 @@ export default function AnalyticsPage() {
                       </td>
                       <td>
                         <span
-                          className={`badge ${
-                            p.status === 'out_of_stock'
-                              ? 'badge-danger'
-                              : p.stock <= 10
+                          className={`badge ${p.status === 'out_of_stock'
+                            ? 'badge-danger'
+                            : p.stock <= 10
                               ? 'badge-warning'
                               : 'badge-success'
-                          }`}
+                            }`}
                         >
                           {p.status === 'out_of_stock' ? 'Out of Stock' : p.status || 'Active'}
                         </span>

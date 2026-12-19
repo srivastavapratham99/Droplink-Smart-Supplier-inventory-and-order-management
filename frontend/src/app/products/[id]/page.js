@@ -142,6 +142,17 @@ export default function ProductDetailPage({ params }) {
           </div>
 
           <div className="space-y-3 pt-4 border-t border-slate-800">
+            <Link
+              href={product.stock > 0 || !product.manageStock ? `/orders?productId=${product._id}` : '#'}
+              aria-disabled={product.manageStock && product.stock <= 0}
+              className={`w-full py-3 font-bold text-xs rounded-xl transition text-center block shadow-lg ${
+                product.manageStock && product.stock <= 0
+                  ? 'bg-slate-800 text-slate-500 cursor-not-allowed pointer-events-none'
+                  : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/30'
+              }`}
+            >
+              {product.manageStock && product.stock <= 0 ? 'Out of Stock' : 'Place Dropship Order'}
+            </Link>
             <button
               onClick={() => alert('Product synced to your dropship store!')}
               className="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl transition shadow-lg shadow-indigo-600/30"

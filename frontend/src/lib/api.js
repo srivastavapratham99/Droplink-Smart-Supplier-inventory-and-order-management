@@ -178,3 +178,32 @@ export const productService = {
     return data;
   },
 };
+
+export const orderService = {
+  /** Place a new dropshipping order */
+  createOrder: (orderData) => {
+    return fetchAPI('/orders', {
+      method: 'POST',
+      body: JSON.stringify(orderData),
+    });
+  },
+
+  /** Fetch orders scoped to current user role */
+  getOrders: (params = {}) => {
+    const queryString = new URLSearchParams(params).toString();
+    return fetchAPI(`/orders${queryString ? `?${queryString}` : ''}`);
+  },
+
+  /** Get single order by ID or orderNumber */
+  getOrderById: (id) => {
+    return fetchAPI(`/orders/${id}`);
+  },
+
+  /** Update order status and optional tracking/carrier */
+  updateOrderStatus: (id, payload) => {
+    return fetchAPI(`/orders/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  },
+};

@@ -322,16 +322,26 @@ export default function MyStorePage() {
                     </div>
                   </div>
 
-                  <div className="p-4 border-t border-slate-800/60 flex items-center justify-between">
+                  <div className="p-4 border-t border-slate-800/60 flex items-center justify-between gap-2">
                     <span className="text-xs text-slate-400">
                       Stock: <strong className="text-white">{item.stock || 0} units</strong>
                     </span>
-                    <Link
-                      href={`/products/${item._id}`}
-                      className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs rounded-xl transition"
-                    >
-                      View Details
-                    </Link>
+                    <div className="flex items-center gap-2">
+                      {(item.stock > 0 || !item.manageStock) && (
+                        <Link
+                          href={`/orders?productId=${item._id}`}
+                          className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs rounded-xl transition"
+                        >
+                          Order
+                        </Link>
+                      )}
+                      <Link
+                        href={`/products/${item._id}`}
+                        className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs rounded-xl transition"
+                      >
+                        Details
+                      </Link>
+                    </div>
                   </div>
                 </div>
               );
