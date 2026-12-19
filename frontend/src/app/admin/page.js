@@ -63,11 +63,37 @@ export default function AdminPage() {
   };
 
   useEffect(() => {
-    if (isAdmin) {
-      loadAdminData();
-    } else {
-      setLoading(false);
-    }
+    let active = true;
+    (async () => {
+      if (!isAdmin) {
+        if (active) setLoading(false);
+        return;
+      }
+      try {
+        const [usersRes, statsRes] = await Promise.allSettled([
+          adminService.getUsers(filterRole === 'all' ? '' : filterRole),
+          adminService.getStats(),
+        ]);
+
+        if (!active) return;
+        if (usersRes.status === 'fulfilled' && usersRes.value?.success && usersRes.value?.users) {
+          setUsers(usersRes.value.users);
+        } else {
+          setUsers([]);
+        }
+
+        if (statsRes.status === 'fulfilled' && statsRes.value?.success && statsRes.value?.stats) {
+          setStats(statsRes.value.stats);
+        }
+      } catch (err) {
+        if (active) setUsers([]);
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
   }, [isAdmin, filterRole]);
 
   useEffect(() => {

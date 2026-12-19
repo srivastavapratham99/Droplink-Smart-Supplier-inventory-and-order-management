@@ -116,7 +116,7 @@ export default function Home() {
                 </div>
                 <h3 className="text-base font-bold text-white mb-2">Direct Supplier Order Fulfillment</h3>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  When a customer orders on a retailer's store, order details are automatically routed to the verified manufacturer for 24-hour dispatch with custom white-label packing.
+                  When a customer orders on a retailer&apos;s store, order details are automatically routed to the verified manufacturer for 24-hour dispatch with custom white-label packing.
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500">

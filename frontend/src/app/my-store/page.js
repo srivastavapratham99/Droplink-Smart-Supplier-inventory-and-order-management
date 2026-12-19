@@ -35,8 +35,33 @@ export default function MyStorePage() {
   };
 
   useEffect(() => {
-    loadStoreProducts();
-  }, []);
+    let active = true;
+    (async () => {
+      if (!isUser) {
+        if (active) {
+          setProducts([]);
+          setLoading(false);
+        }
+        return;
+      }
+      try {
+        const res = await productService.getProducts({ all: 'true', limit: 50 });
+        if (!active) return;
+        if (res.success && res.data) {
+          setProducts(res.data);
+        } else {
+          setProducts([]);
+        }
+      } catch (err) {
+        if (active) setProducts([]);
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [isUser]);
 
   const handleForceSync = () => {
     setSyncStatusMsg('Syncing catalog inventory with e-commerce channels...');

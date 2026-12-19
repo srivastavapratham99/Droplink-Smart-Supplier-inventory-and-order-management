@@ -88,9 +88,39 @@ export default function InventoryPage() {
   };
 
   useEffect(() => {
-    if (!authLoading) {
-      loadData();
-    }
+    if (authLoading) return;
+    let active = true;
+    (async () => {
+      if (!isSupplier && !isAdmin) {
+        if (active) {
+          setItems([]);
+          setLoading(false);
+        }
+        return;
+      }
+      try {
+        let res;
+        if (isSupplier) {
+          res = await productService.getMyProducts({ all: 'true', limit: 100 });
+        } else if (isAdmin) {
+          res = await productService.getProducts({ all: 'true', status: 'all', limit: 100 });
+        }
+
+        if (!active) return;
+        if (res && res.success && res.data) {
+          setItems(res.data);
+        } else {
+          setItems([]);
+        }
+      } catch (err) {
+        if (active) setItems([]);
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
   }, [user?._id, user?.id, isSupplier, isAdmin, authLoading]);
 
   // Handle Escape key to close open modals

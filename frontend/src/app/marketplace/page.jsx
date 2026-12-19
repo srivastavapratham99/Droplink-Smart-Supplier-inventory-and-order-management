@@ -52,8 +52,35 @@ export default function MarketplacePage() {
   };
 
   useEffect(() => {
-    loadProducts();
-  }, [selectedCategory]);
+    let active = true;
+    (async () => {
+      try {
+        const params = {};
+        if (search) params.search = search;
+        if (selectedCategory && selectedCategory !== 'All') params.category = selectedCategory;
+
+        const res = await productService.getProducts(params);
+        if (!active) return;
+        if (res.success && res.data) {
+          setProducts(res.data);
+          setIsBackendConnected(true);
+        } else {
+          setProducts([]);
+          setIsBackendConnected(false);
+        }
+      } catch (err) {
+        if (active) {
+          setProducts([]);
+          setIsBackendConnected(false);
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [selectedCategory, search]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {

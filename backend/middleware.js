@@ -1,6 +1,7 @@
+const path = require('path');
 const jwt = require('jsonwebtoken');
 const User = require('./models/User');
-require('dotenv').config();
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const JWT_SECRET = process.env.JWT_SECRET || 'droplink_super_secret_jwt_key_2026';
 

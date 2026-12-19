@@ -1,7 +1,8 @@
 const mongoose = require('mongoose');
+const path = require('path');
 const dns = require("node:dns/promises");
 dns.setServers(["1.1.1.1", "8.8.8.8"]);
-require('dotenv').config();
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const connectDB = async () => {
   try {

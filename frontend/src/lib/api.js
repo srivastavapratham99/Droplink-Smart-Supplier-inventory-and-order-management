@@ -250,3 +250,48 @@ export const orderService = {
     });
   },
 };
+
+export const cartService = {
+  /** Get authenticated user's cart */
+  getCart: () => {
+    return fetchAPI('/cart');
+  },
+
+  /** Add product to cart */
+  addItem: (productId, quantity = 1) => {
+    return fetchAPI('/cart/items', {
+      method: 'POST',
+      body: JSON.stringify({ productId, quantity }),
+    });
+  },
+
+  /** Update cart item quantity */
+  updateQuantity: (productId, quantity) => {
+    return fetchAPI(`/cart/items/${productId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ quantity }),
+    });
+  },
+
+  /** Remove item from cart */
+  removeItem: (productId) => {
+    return fetchAPI(`/cart/items/${productId}`, {
+      method: 'DELETE',
+    });
+  },
+
+  /** Clear entire cart */
+  clearCart: () => {
+    return fetchAPI('/cart', {
+      method: 'DELETE',
+    });
+  },
+
+  /** Checkout cart and create an order */
+  checkout: (payload) => {
+    return fetchAPI('/cart/checkout', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+};
